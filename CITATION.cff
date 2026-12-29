@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software in academic research or a portfolio project, please cite it using the metadata below."
+type: software
+title: "Explainable AI-Based Plant Disease Classification Using Grad-CAM"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: "MIT"
+repository-code: "https://github.com/jubayeris/plant-disease-gradcam"
+url: "https://github.com/jubayeris/plant-disease-gradcam"
+abstract: >-
+  An explainable plant leaf disease classification framework built with PyTorch
+  MobileNetV2, a frozen-backbone-safe Grad-CAM engine, and an interactive
+  Streamlit web application. Supports dynamic custom class loading from
+  checkpoint metadata or evaluation JSON artifacts and includes reproducible
+  notebook results on the PlantVillage Potato leaf subset.
+authors:
+  - family-names: "Islam"
+    given-names: "Md Jubayer"
+    affiliation: "Woosong University"
+keywords:
+  - plant-disease-classification
+  - grad-cam
+  - explainable-ai
+  - mobilenetv2
+  - pytorch
+  - streamlit
+  - computer-vision
