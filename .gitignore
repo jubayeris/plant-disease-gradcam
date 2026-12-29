@@ -1,0 +1,55 @@
+# Virtual environments & environment files
+.venv/
+venv/
+env/
+ENV/
+.env
+*.egg-info/
+
+# Python, testing & notebook caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Raw datasets & archives
+data/
+dataset/
+datasets/
+raw_data/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Large model checkpoints & serialized binaries
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.safetensors
+*.bin
+*.pkl
+*.npz
+
+# OS & IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Explicitly keep portfolio placeholders, experiment artifacts, and notebooks
+!**/.gitkeep
+!experiments/*.json
+!experiments/*.png
+!notebooks/*.ipynb
