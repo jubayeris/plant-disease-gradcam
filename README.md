@@ -1,5 +1,7 @@
 # Plant Disease Detection with Grad-CAM
 
+[![CI](https://github.com/jubayeris/plant-disease-gradcam/actions/workflows/ci.yml/badge.svg)](https://github.com/jubayeris/plant-disease-gradcam/actions/workflows/ci.yml)
+
 Explainable plant leaf disease classification using transfer-learned **PyTorch MobileNetV2**, a **frozen-backbone-safe Grad-CAM engine**, and an interactive **Streamlit** web application.
 
 Trained on the **PlantVillage Potato leaf subset** (`Potato___Early_blight`, `Potato___Late_blight`, `Potato___healthy`) with class-weighted cross-entropy and strict zero-overlap stratified splitting, while keeping the local inference and explainability codebase fully dynamic so custom multi-class checkpoints work without code edits.
