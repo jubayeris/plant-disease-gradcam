@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/jubayeris/plant-disease-gradcam/actions/workflows/ci.yml/badge.svg)](https://github.com/jubayeris/plant-disease-gradcam/actions/workflows/ci.yml)
 
+> **TL;DR Finding:** Training only **`3,843` head parameters (`0.17%` of `2.23M`)** on a frozen MobileNetV2 backbone (`86.1 s` on a T4 GPU) reaches **`97.52%` unseen test accuracy** (`n = 323`, **`0.96` macro F1**) vs. the **`46.4%` (`150/323`) majority-class baseline**—achieving **`0.96` recall / `0.94` F1** on the `6.6×` minority `Potato___healthy` class (`23` test leaves) via inverse-frequency class weighting (`4.736` vs. `0.717`).
+
 Explainable plant leaf disease classification using transfer-learned **PyTorch MobileNetV2**, a **frozen-backbone-safe Grad-CAM engine**, and an interactive **Streamlit** web application.
 
 Trained on the **PlantVillage Potato leaf subset** (`Potato___Early_blight`, `Potato___Late_blight`, `Potato___healthy`) with class-weighted cross-entropy and strict zero-overlap stratified splitting, while keeping the local inference and explainability codebase fully dynamic so custom multi-class checkpoints work without code edits.
@@ -18,6 +20,15 @@ Trained on the **PlantVillage Potato leaf subset** (`Potato___Early_blight`, `Po
 - **OpenCV-Free Visualization:** Resizes, colormaps, and alpha-blends heatmaps purely with **Pillow** and **Matplotlib**.
 - **Interactive Streamlit App ([`app.py`](app.py)):** Provides image upload (`JPG`, `JPEG`, `PNG`, `WEBP`), selectable Grad-CAM target class, opacity/colormap controls, PNG overlay download, a dynamic **Evaluation Artifacts** tab (with per-class report table when `test_metrics.json` is present, or a verified notebook summary card otherwise), and an optional **Pipeline Demo Mode (Untrained MobileNetV2)** shown only when no checkpoint file is found.
 - **Offline Automated Tests ([`tests/test_inference.py`](tests/test_inference.py)):** Covers preprocessing, checkpoint loading schemas (including the exact 9-key Colab dict), dynamic class extraction, DataParallel/custom heads, frozen-backbone Grad-CAM, and error handling—with zero network downloads needed.
+
+---
+
+## Engineering Decisions
+
+- **Frozen-backbone-safe Grad-CAM without in-place `ReLU6` failures:** Standard `register_full_backward_hook` on MobileNetV2's `model.features[-1]` triggers in-place `ReLU6` view errors, and frozen backbones (`requires_grad=False`) detach activations from autograd. [`src/gradcam.py`](src/gradcam.py) registers only a forward hook paired with a tensor-level `output.register_hook(...)`, clones inputs with `requires_grad_(True)` inside `torch.enable_grad()`, and lowers the CAM normalization floor from `1e-8` to `1e-12` so valid low-magnitude activations from `eval()`-mode BatchNorm layers are not zeroed out.
+- **Zero-overlap stratified splitting & class-imbalance weighting:** Enforces a `70 / 15 / 15` stratified split (`random_state=42`) across `2,152` PlantVillage Potato images with explicit set-intersection assertions verifying `0` overlapping files across train/val/test, and applies inverse-frequency `CrossEntropyLoss` weights (`4.736` for `Potato___healthy` vs. `0.717` for blight classes) to prevent minority-class collapse.
+- **Schema-agnostic checkpoint loader & `weights_only=True` safety:** [`src/model.py`](src/model.py) defaults to safe `torch.load(..., weights_only=True)` (falling back with a warning only for legacy pickled modules), strips dominant `module.`/`model.` `DataParallel` prefixes, dynamically reconstructs single- or multi-layer sequential classifier heads (`Linear`, `BatchNorm1d`, `LayerNorm`) from `state_dict` shapes, and resolves class labels via `explicit → checkpoint → metrics JSON → fallback` with output-cardinality validation.
+- **OpenCV-free visualization & offline CI verification:** Replaces native `cv2` dependencies with pure Pillow (`Image.Resampling.BILINEAR` + `Image.blend`) and Matplotlib colormaps, applies EXIF orientation correction (`ImageOps.exif_transpose`) before RGB conversion, and validates all checkpoint schemas, head reconstructions, and frozen-backbone Grad-CAM hooks across `13` offline CPU pytest cases (`0` network/GPU requirements).
 
 ---
 
